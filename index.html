@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Mental Math</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ─── Persistent header ────────────────────────────────────────────── -->
+  <header id="header">
+    <div id="level-badge">
+      <span id="level-num">1</span>
+      <span id="level-title-text">Novice</span>
+    </div>
+
+    <h1 id="app-title">Mental Math</h1>
+
+    <div id="header-right">
+      <div id="streak-counter">
+        <span id="streak-value">0</span>
+        <span id="streak-label">streak</span>
+      </div>
+      <button id="btn-mute" aria-label="Mute voice" aria-pressed="false" title="Toggle voice">🔊</button>
+    </div>
+  </header>
+
+  <!-- ─── XP progress bar ──────────────────────────────────────────────── -->
+  <div id="xp-section">
+    <div
+      id="xp-bar-container"
+      role="progressbar"
+      aria-label="XP progress"
+      aria-valuenow="0"
+      aria-valuemin="0"
+      aria-valuemax="100"
+    >
+      <div id="xp-bar"></div>
+    </div>
+    <span id="xp-label">0 / 100 XP</span>
+  </div>
+
+  <!-- ── Screen: Home ──────────────────────────────────────────────────── -->
+  <section id="screen-home" class="screen active" aria-label="Home">
+
+    <!-- Source selector -->
+    <div id="source-tabs" role="tablist" aria-label="Problem source">
+      <button class="source-tab active" data-source=""            role="tab" aria-selected="true">All</button>
+      <button class="source-tab"        data-source="trachtenberg" role="tab" aria-selected="false">Trachtenberg</button>
+      <button class="source-tab"        data-source="benjamin"     role="tab" aria-selected="false">Benjamin</button>
+    </div>
+
+    <!-- Difficulty selector -->
+    <div id="difficulty-section">
+      <span class="section-label">Difficulty</span>
+      <div id="diff-pills" role="group" aria-label="Difficulty level">
+        <button class="diff-pill"        data-diff="2">Warm Up</button>
+        <button class="diff-pill active" data-diff="5">Practice</button>
+        <button class="diff-pill"        data-diff="8">Challenge</button>
+        <button class="diff-pill"        data-diff="adaptive">Adaptive</button>
+      </div>
+    </div>
+
+    <!-- Quick stats snapshot -->
+    <div id="home-quick-stats" aria-label="Your stats">
+      <div class="quick-stat">
+        <span class="qs-value" id="qs-level">1</span>
+        <span class="qs-label">Level</span>
+      </div>
+      <div class="quick-stat">
+        <span class="qs-value" id="qs-streak">0</span>
+        <span class="qs-label">Streak</span>
+      </div>
+      <div class="quick-stat">
+        <span class="qs-value" id="qs-total">0</span>
+        <span class="qs-label">Answered</span>
+      </div>
+      <div class="quick-stat">
+        <span class="qs-value" id="qs-accuracy">—</span>
+        <span class="qs-label">Accuracy</span>
+      </div>
+    </div>
+
+    <!-- Technique of the Day card -->
+    <div id="totd-card" aria-label="Technique of the Day">
+      <div id="totd-header">
+        <span id="totd-eyebrow">✦ Technique of the Day</span>
+        <label id="totd-toggle-label" for="totd-toggle" aria-label="Focus session on today's technique">
+          <input id="totd-toggle" type="checkbox" checked />
+          <span id="totd-toggle-track" aria-hidden="true"></span>
+          Focus
+        </label>
+      </div>
+      <p id="totd-name"></p>
+      <p id="totd-desc"></p>
+    </div>
+
+    <button id="btn-start" class="primary btn-large">Start Session</button>
+    <button id="btn-view-techniques">Mental Math Techniques →</button>
+
+  </section>
+
+  <!-- ── Screen: Session ───────────────────────────────────────────────── -->
+  <section id="screen-session" class="screen" aria-label="Practice session">
+
+    <!-- Technique of the Day session banner -->
+    <div id="totd-session-banner" hidden aria-live="polite">
+      ✦ Focusing on: <strong id="totd-banner-name"></strong>
+    </div>
+
+    <!-- Top bar: technique name + How? button -->
+    <div id="session-topbar">
+      <span id="technique-badge" aria-label="Current technique"></span>
+      <button id="btn-how" aria-label="Explain this technique" aria-expanded="false" title="How does this work?">How?</button>
+    </div>
+
+    <!-- Problem card -->
+    <div id="problem-area">
+      <p id="problem-text" aria-live="polite" aria-label="Problem"></p>
+      <button id="btn-speak-problem" aria-label="Read problem aloud" title="Read aloud">🔉</button>
+    </div>
+
+    <!-- Listening indicator (shown while STT is active) -->
+    <div id="listening-indicator" hidden aria-live="polite" aria-label="Listening for your answer">
+      <span class="listen-dot"></span>
+      <span class="listen-dot"></span>
+      <span class="listen-dot"></span>
+      <span id="listening-text">Listening…</span>
+    </div>
+
+    <!-- Answer area: text input + mic + submit -->
+    <div id="answer-area">
+      <input
+        id="answer-input"
+        type="text"
+        inputmode="numeric"
+        placeholder="Your answer"
+        autocomplete="off"
+        autocapitalize="none"
+        autocorrect="off"
+        spellcheck="false"
+        aria-label="Type your answer"
+      />
+      <button id="btn-listen" aria-label="Speak your answer" title="Speak answer (Space)">🎤</button>
+      <button id="btn-submit" class="primary">Check</button>
+    </div>
+
+    <!-- Feedback (shown after answering) -->
+    <div id="feedback-area" hidden aria-live="assertive" aria-atomic="true">
+      <div id="feedback-main">
+        <span id="feedback-icon" aria-hidden="true"></span>
+        <div id="feedback-content">
+          <p id="feedback-text"></p>
+          <p id="feedback-sub"></p>
+        </div>
+      </div>
+      <button id="btn-next" class="primary">Next →</button>
+    </div>
+
+    <!-- "How does this work?" panel (toggled by the How? button) -->
+    <div id="how-panel" hidden role="region" aria-label="Technique explanation">
+      <div id="how-panel-header">
+        <strong id="how-title"></strong>
+        <button id="btn-how-close" aria-label="Close explanation">✕</button>
+      </div>
+      <p id="how-explanation"></p>
+      <p id="how-example"></p>
+      <button id="btn-how-speak" aria-label="Hear the explanation aloud">🔉 Hear explanation</button>
+    </div>
+
+    <!-- Stats strip: accuracy dots + current difficulty -->
+    <div id="session-stats-strip">
+      <div id="accuracy-dots" aria-label="Recent answer accuracy (10 answers)"></div>
+      <span id="difficulty-badge" aria-label="Current difficulty"></span>
+    </div>
+
+    <!-- Hint box (toggled by Hint button) -->
+    <div id="hint-box" hidden>
+      <p id="hint-text"></p>
+    </div>
+
+    <!-- Session controls row -->
+    <div id="session-controls">
+      <button id="btn-hint">Hint</button>
+      <button id="btn-speak-problem-2" aria-label="Replay question" title="Replay question (R)">↻ Replay</button>
+      <button id="btn-end-session">End Session</button>
+    </div>
+
+  </section>
+
+  <!-- ── Screen: Summary ───────────────────────────────────────────────── -->
+  <section id="screen-summary" class="screen" aria-label="Session summary">
+
+    <h2>Session Complete! 🎉</h2>
+
+    <div id="summary-stats">
+      <div class="stat"><span class="stat-value" id="stat-correct">0</span>  <span class="stat-label">Correct</span></div>
+      <div class="stat"><span class="stat-value" id="stat-total">0</span>    <span class="stat-label">Total</span></div>
+      <div class="stat"><span class="stat-value" id="stat-accuracy">—</span> <span class="stat-label">Accuracy</span></div>
+      <div class="stat"><span class="stat-value" id="stat-xp">+0</span>      <span class="stat-label">XP Earned</span></div>
+      <div class="stat"><span class="stat-value" id="stat-time">0s</span>    <span class="stat-label">Time</span></div>
+      <div class="stat"><span class="stat-value" id="stat-streak">0</span>   <span class="stat-label">Streak</span></div>
+    </div>
+
+    <div id="summary-actions">
+      <button id="btn-retry" class="primary">Play Again</button>
+      <button id="btn-home">Home</button>
+    </div>
+
+  </section>
+
+  <!-- ── Screen: Techniques ─────────────────────────────────────────────── -->
+  <section id="screen-techniques" class="screen" aria-label="Mental math techniques">
+
+    <div id="techniques-header">
+      <button id="btn-back-from-techniques">← Back</button>
+      <h2>Techniques</h2>
+    </div>
+
+    <div id="techniques-search-wrapper">
+      <input
+        id="techniques-search-input"
+        type="search"
+        placeholder='Search… e.g. "multiply by 9"'
+        aria-label="Search techniques"
+        autocomplete="off"
+        spellcheck="false"
+      />
+    </div>
+
+    <div id="techniques-content"></div>
+
+  </section>
+
+</div><!-- /#app -->
+
+<!-- ─── Level-up overlay ──────────────────────────────────────────────────── -->
+<div id="levelup-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="levelup-heading">
+  <div id="levelup-card">
+    <div id="levelup-star" aria-hidden="true">⭐</div>
+    <h2 id="levelup-heading">Level Up!</h2>
+    <p id="levelup-level"></p>
+    <p id="levelup-rank"></p>
+    <button id="btn-levelup-close" class="primary">Continue</button>
+  </div>
+</div>
+
+<!-- ─── Screen-reader live region (visually hidden) ──────────────────────── -->
+<div id="sr-announce" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+<!-- ─── Error toast ───────────────────────────────────────────────────────── -->
+<div id="error-toast" hidden role="alert" aria-live="assertive" aria-atomic="true">
+  <span id="error-message"></span>
+  <button id="btn-error-close" aria-label="Dismiss error">✕</button>
+</div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
